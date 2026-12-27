@@ -827,4 +827,47 @@ public class UriComponentsBuilderTests {
 		assertEquals("example.com[evil.example", result.getHost());
 	}
 
+	@Test  // CVE-2024-22262: a backslash must not be swallowed into the user info
+	public void fromUriStringUserInfoWithBackslash() {
+		UriComponents result = UriComponentsBuilder
+				.fromUriString("https://example.com\\@evil.example/path").build();
+		assertEquals("example.com", result.getHost());
+		assertNull(result.getUserInfo());
+		assertEquals("\\@evil.example/path", result.getPath());
+	}
+
+	@Test  // CVE-2024-22262: a backslash must not be swallowed into the user info
+	public void fromHttpUrlUserInfoWithBackslash() {
+		UriComponents result = UriComponentsBuilder
+				.fromHttpUrl("https://example.com\\@evil.example/path").build();
+		assertEquals("example.com", result.getHost());
+		assertNull(result.getUserInfo());
+		assertEquals("\\@evil.example/path", result.getPath());
+	}
+
+	@Test  // CVE-2024-22262: a backslash must not become part of the host
+	public void fromUriStringHostWithBackslash() {
+		UriComponents result = UriComponentsBuilder
+				.fromUriString("https://example.com\\evil.example/path").build();
+		assertEquals("example.com", result.getHost());
+		assertEquals("\\evil.example/path", result.getPath());
+	}
+
+	@Test  // CVE-2024-22262: a backslash must not become part of the host
+	public void fromHttpUrlHostWithBackslash() {
+		UriComponents result = UriComponentsBuilder
+				.fromHttpUrl("https://example.com\\evil.example/path").build();
+		assertEquals("example.com", result.getHost());
+		assertEquals("\\evil.example/path", result.getPath());
+	}
+
+	@Test  // CVE-2024-22262: a backslash must not become part of the scheme
+	public void fromUriStringSchemeWithBackslash() {
+		UriComponents result = UriComponentsBuilder
+				.fromUriString("https\\://example.com/path").build();
+		assertNull(result.getScheme());
+		assertNull(result.getHost());
+		assertEquals("https\\:/example.com/path", result.getPath());
+	}
+
 }
