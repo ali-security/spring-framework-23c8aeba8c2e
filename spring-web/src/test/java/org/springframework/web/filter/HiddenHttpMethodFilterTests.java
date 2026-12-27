@@ -17,6 +17,7 @@
 package org.springframework.web.filter;
 
 import java.io.IOException;
+import java.util.Locale;
 import javax.servlet.FilterChain;
 import javax.servlet.ServletException;
 import javax.servlet.ServletRequest;
@@ -53,6 +54,47 @@ public class HiddenHttpMethodFilterTests {
 			}
 		};
 		filter.doFilter(request, response, filterChain);
+	}
+
+	@Test
+	public void filterWithParameterDisallowedMethods() throws IOException, ServletException {
+		for (String method : new String[] {"trace", "head", "options"}) {
+			MockHttpServletRequest request = new MockHttpServletRequest("POST", "/hotels");
+			request.addParameter("_method", method);
+			MockHttpServletResponse response = new MockHttpServletResponse();
+
+			FilterChain filterChain = new FilterChain() {
+
+				@Override
+				public void doFilter(ServletRequest filterRequest,
+						ServletResponse filterResponse) throws IOException, ServletException {
+					assertEquals("Invalid method", "POST",
+							((HttpServletRequest) filterRequest).getMethod());
+				}
+			};
+			filter.doFilter(request, response, filterChain);
+		}
+	}
+
+	@Test
+	public void filterWithParameterAllowedMethods() throws IOException, ServletException {
+		for (String method : new String[] {"put", "patch", "delete"}) {
+			MockHttpServletRequest request = new MockHttpServletRequest("POST", "/hotels");
+			request.addParameter("_method", method);
+			MockHttpServletResponse response = new MockHttpServletResponse();
+
+			final String expected = method.toUpperCase(Locale.ROOT);
+			FilterChain filterChain = new FilterChain() {
+
+				@Override
+				public void doFilter(ServletRequest filterRequest,
+						ServletResponse filterResponse) throws IOException, ServletException {
+					assertEquals("Invalid method", expected,
+							((HttpServletRequest) filterRequest).getMethod());
+				}
+			};
+			filter.doFilter(request, response, filterChain);
+		}
 	}
 
 	@Test
