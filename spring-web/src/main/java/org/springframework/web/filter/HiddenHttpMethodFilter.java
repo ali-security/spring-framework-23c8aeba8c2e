@@ -69,7 +69,7 @@ public class HiddenHttpMethodFilter extends OncePerRequestFilter {
 
 		String paramValue = request.getParameter(this.methodParam);
 		if ("POST".equals(request.getMethod()) && StringUtils.hasLength(paramValue)) {
-			String method = paramValue.toUpperCase(Locale.ENGLISH);
+			String method = paramValue.toUpperCase(Locale.ROOT);
 			HttpServletRequest wrapper = new HttpMethodRequestWrapper(request, method);
 			filterChain.doFilter(wrapper, response);
 		}

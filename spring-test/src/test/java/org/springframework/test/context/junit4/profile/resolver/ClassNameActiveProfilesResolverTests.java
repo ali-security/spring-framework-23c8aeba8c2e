@@ -17,6 +17,7 @@
 package org.springframework.test.context.junit4.profile.resolver;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -52,7 +53,7 @@ public class ClassNameActiveProfilesResolverTests {
 	@Test
 	public void test() {
 		assertTrue(Arrays.asList(applicationContext.getEnvironment().getActiveProfiles()).contains(
-			getClass().getSimpleName().toLowerCase()));
+			getClass().getSimpleName().toLowerCase(Locale.ROOT)));
 	}
 
 }

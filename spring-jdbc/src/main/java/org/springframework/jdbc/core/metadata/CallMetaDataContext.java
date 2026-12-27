@@ -306,7 +306,7 @@ public class CallMetaDataContext {
 		// Get the names of the meta data parameters
 		for (CallParameterMetaData meta : this.metaDataProvider.getCallParameterMetaData()) {
 			if (meta.getParameterType() != DatabaseMetaData.procedureColumnReturn) {
-				metaDataParameterNames.add(meta.getParameterName().toLowerCase());
+				metaDataParameterNames.add(meta.getParameterName().toLowerCase(Locale.ROOT));
 			}
 		}
 
@@ -316,7 +316,7 @@ public class CallMetaDataContext {
 				declaredReturnParameters.add(parameter);
 			}
 			else {
-				String parameterNameToMatch = this.metaDataProvider.parameterNameToUse(parameter.getName()).toLowerCase();
+				String parameterNameToMatch = this.metaDataProvider.parameterNameToUse(parameter.getName()).toLowerCase(Locale.ROOT);
 				declaredParameters.put(parameterNameToMatch, parameter);
 				if (parameter instanceof SqlOutParameter) {
 					outParameterNames.add(parameter.getName());
@@ -345,13 +345,13 @@ public class CallMetaDataContext {
 		Map<String, String> limitedInParamNamesMap = new HashMap<String, String>(this.limitedInParameterNames.size());
 		for (String limitedParameterName : this.limitedInParameterNames) {
 			limitedInParamNamesMap.put(
-					this.metaDataProvider.parameterNameToUse(limitedParameterName).toLowerCase(), limitedParameterName);
+					this.metaDataProvider.parameterNameToUse(limitedParameterName).toLowerCase(Locale.ROOT), limitedParameterName);
 		}
 
 		for (CallParameterMetaData meta : this.metaDataProvider.getCallParameterMetaData()) {
 			String parNameToCheck = null;
 			if (meta.getParameterName() != null) {
-				parNameToCheck = this.metaDataProvider.parameterNameToUse(meta.getParameterName()).toLowerCase();
+				parNameToCheck = this.metaDataProvider.parameterNameToUse(meta.getParameterName()).toLowerCase(Locale.ROOT);
 			}
 			String parNameToUse = this.metaDataProvider.parameterNameToUse(meta.getParameterName());
 			if (declaredParameters.containsKey(parNameToCheck) ||
@@ -360,7 +360,7 @@ public class CallMetaDataContext {
 				if (meta.getParameterType() == DatabaseMetaData.procedureColumnReturn) {
 					parameter = declaredParameters.get(getFunctionReturnName());
 					if (parameter == null && getOutParameterNames().size() > 0) {
-						parameter = declaredParameters.get(getOutParameterNames().get(0).toLowerCase());
+						parameter = declaredParameters.get(getOutParameterNames().get(0).toLowerCase(Locale.ROOT));
 					}
 					if (parameter == null) {
 						throw new InvalidDataAccessApiUsageException(
@@ -420,7 +420,7 @@ public class CallMetaDataContext {
 					}
 					else {
 						if (this.limitedInParameterNames.isEmpty() ||
-								limitedInParamNamesMap.containsKey(parNameToUse.toLowerCase())) {
+								limitedInParamNamesMap.containsKey(parNameToUse.toLowerCase(Locale.ROOT))) {
 							workParameters.add(this.metaDataProvider.createDefaultInParameter(parNameToUse, meta));
 							if (logger.isDebugEnabled()) {
 								logger.debug("Added metadata in parameter for: " + parNameToUse);
@@ -458,19 +458,19 @@ public class CallMetaDataContext {
 				String parameterName = parameter.getName();
 				String parameterNameToMatch = this.metaDataProvider.parameterNameToUse(parameterName);
 				if (parameterNameToMatch != null) {
-					callParameterNames.put(parameterNameToMatch.toLowerCase(), parameterName);
+					callParameterNames.put(parameterNameToMatch.toLowerCase(Locale.ROOT), parameterName);
 				}
 				if (parameterName != null) {
 					if (parameterSource.hasValue(parameterName)) {
 						matchedParameters.put(parameterName, SqlParameterSourceUtils.getTypedValue(parameterSource, parameterName));
 					}
 					else {
-						String lowerCaseName = parameterName.toLowerCase();
+						String lowerCaseName = parameterName.toLowerCase(Locale.ROOT);
 						if (parameterSource.hasValue(lowerCaseName)) {
 							matchedParameters.put(parameterName, SqlParameterSourceUtils.getTypedValue(parameterSource, lowerCaseName));
 						}
 						else {
-							String englishLowerCaseName = parameterName.toLowerCase(Locale.ENGLISH);
+							String englishLowerCaseName = parameterName.toLowerCase(Locale.ROOT);
 							if (parameterSource.hasValue(englishLowerCaseName)) {
 								matchedParameters.put(parameterName, SqlParameterSourceUtils.getTypedValue(parameterSource, englishLowerCaseName));
 							}
@@ -518,14 +518,14 @@ public class CallMetaDataContext {
 				String parameterName =  parameter.getName();
 				String parameterNameToMatch = this.metaDataProvider.parameterNameToUse(parameterName);
 				if (parameterNameToMatch != null) {
-					callParameterNames.put(parameterNameToMatch.toLowerCase(), parameterName);
+					callParameterNames.put(parameterNameToMatch.toLowerCase(Locale.ROOT), parameterName);
 				}
 			}
 		}
 		Map<String, Object> matchedParameters = new HashMap<String, Object>(inParameters.size());
 		for (String parameterName : inParameters.keySet()) {
 			String parameterNameToMatch = this.metaDataProvider.parameterNameToUse(parameterName);
-			String callParameterName = callParameterNames.get(parameterNameToMatch.toLowerCase());
+			String callParameterName = callParameterNames.get(parameterNameToMatch.toLowerCase(Locale.ROOT));
 			if (callParameterName == null) {
 				if (logger.isDebugEnabled()) {
 					Object value = inParameters.get(parameterName);
@@ -545,7 +545,7 @@ public class CallMetaDataContext {
 		if (matchedParameters.size() < callParameterNames.size()) {
 			for (String parameterName : callParameterNames.keySet()) {
 				String parameterNameToMatch = this.metaDataProvider.parameterNameToUse(parameterName);
-				String callParameterName = callParameterNames.get(parameterNameToMatch.toLowerCase());
+				String callParameterName = callParameterNames.get(parameterNameToMatch.toLowerCase(Locale.ROOT));
 				if (!matchedParameters.containsKey(callParameterName)) {
 					logger.warn("Unable to locate the corresponding parameter value for '" + parameterName +
 							"' within the parameter values provided: " + inParameters.keySet());

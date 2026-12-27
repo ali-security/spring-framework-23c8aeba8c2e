@@ -18,6 +18,7 @@ package org.springframework.jdbc.core.metadata;
 
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.util.Locale;
 
 /**
  * DB2 specific implementation for the {@link CallMetaDataProvider} interface.
@@ -69,7 +70,7 @@ public class Db2CallMetaDataProvider extends GenericCallMetaDataProvider {
 		}
 		// Use current user schema if no schema specified...
 		String userName = getUserName();
-		return (userName != null ? userName.toUpperCase() : null);
+		return (userName != null ? userName.toUpperCase(Locale.ROOT) : null);
 	}
 
 }

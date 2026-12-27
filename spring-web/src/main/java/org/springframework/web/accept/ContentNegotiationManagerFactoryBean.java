@@ -90,7 +90,7 @@ public class ContentNegotiationManagerFactoryBean
 	public void setMediaTypes(Properties mediaTypes) {
 		if (!CollectionUtils.isEmpty(mediaTypes)) {
 			for (Entry<Object, Object> entry : mediaTypes.entrySet()) {
-				String extension = ((String)entry.getKey()).toLowerCase(Locale.ENGLISH);
+				String extension = ((String)entry.getKey()).toLowerCase(Locale.ROOT);
 				this.mediaTypes.put(extension, MediaType.valueOf((String) entry.getValue()));
 			}
 		}

@@ -16,6 +16,8 @@
 
 package org.springframework.web.servlet.mvc.condition;
 
+import java.util.Locale;
+
 import javax.servlet.http.HttpServletRequest;
 
 /**
@@ -90,8 +92,8 @@ abstract class AbstractNameValueExpression<T> implements NameValueExpression<T> 
 		}
 		if (obj != null && obj instanceof AbstractNameValueExpression) {
 			AbstractNameValueExpression<?> other = (AbstractNameValueExpression<?>) obj;
-			String thisName = isCaseSensitiveName() ? this.name : this.name.toLowerCase();
-			String otherName = isCaseSensitiveName() ? other.name : other.name.toLowerCase();
+			String thisName = isCaseSensitiveName() ? this.name : this.name.toLowerCase(Locale.ROOT);
+			String otherName = isCaseSensitiveName() ? other.name : other.name.toLowerCase(Locale.ROOT);
 			return ((thisName.equalsIgnoreCase(otherName)) &&
 					(this.value != null ? this.value.equals(other.value) : other.value == null) &&
 					this.isNegated == other.isNegated);
@@ -101,7 +103,7 @@ abstract class AbstractNameValueExpression<T> implements NameValueExpression<T> 
 
 	@Override
 	public int hashCode() {
-		int result = isCaseSensitiveName() ? name.hashCode() : name.toLowerCase().hashCode();
+		int result = isCaseSensitiveName() ? name.hashCode() : name.toLowerCase(Locale.ROOT).hashCode();
 		result = 31 * result + (value != null ? value.hashCode() : 0);
 		result = 31 * result + (isNegated ? 1 : 0);
 		return result;

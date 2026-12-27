@@ -18,6 +18,7 @@ package org.springframework.core.convert.support;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Locale;
 
 import org.springframework.core.convert.converter.Converter;
 
@@ -52,7 +53,7 @@ final class StringToBooleanConverter implements Converter<String, Boolean> {
 		if ("".equals(value)) {
 			return null;
 		}
-		value = value.toLowerCase();
+		value = value.toLowerCase(Locale.ROOT);
 		if (trueValues.contains(value)) {
 			return Boolean.TRUE;
 		}

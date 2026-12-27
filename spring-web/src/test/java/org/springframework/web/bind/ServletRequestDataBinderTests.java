@@ -19,6 +19,7 @@ package org.springframework.web.bind;
 import java.beans.PropertyEditorSupport;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.Test;
@@ -254,6 +255,52 @@ public class ServletRequestDataBinderTests {
 			m.remove(ps[i].getName());
 		}
 		assertTrue("Map size is 0", m.size() == 0);
+	}
+
+	@Test
+	public void testDisallowedFieldsCaseInsensitive() {
+		TestBean target = new TestBean();
+		ServletRequestDataBinder binder = new ServletRequestDataBinder(target);
+		binder.setDisallowedFields("name");
+
+		MockHttpServletRequest request = new MockHttpServletRequest();
+		request.addParameter("Name", "evil");
+		request.addParameter("age", "7");
+		binder.bind(request);
+
+		assertNull("capitalized request parameter must not bypass disallowedFields", target.getName());
+		assertEquals(7, target.getAge());
+		assertEquals(1, binder.getBindingResult().getSuppressedFields().length);
+		assertEquals("Name", binder.getBindingResult().getSuppressedFields()[0]);
+	}
+
+	@Test
+	public void testDisallowedFieldsStoredLowercase() {
+		WebDataBinder binder = new WebDataBinder(new TestBean());
+		binder.setDisallowedFields("Spouse.Name", "AGE");
+		assertArrayEquals(new String[] {"spouse.name", "age"}, binder.getDisallowedFields());
+		binder.setDisallowedFields((String[]) null);
+		assertNull(binder.getDisallowedFields());
+	}
+
+	@Test
+	public void testDisallowedFieldsLocaleIndependent() {
+		Locale original = Locale.getDefault();
+		Locale.setDefault(new Locale("tr", "TR"));
+		try {
+			WebDataBinder binder = new WebDataBinder(new TestBean());
+			binder.setDisallowedFields("TITLE");
+			assertFalse(binder.isAllowed("title"));
+			assertFalse(binder.isAllowed("TITLE"));
+			assertFalse(binder.isAllowed("Title"));
+
+			binder.setDisallowedFields("title");
+			assertFalse(binder.isAllowed("TITLE"));
+			assertTrue(binder.isAllowed("subtitle"));
+		}
+		finally {
+			Locale.setDefault(original);
+		}
 	}
 
 }

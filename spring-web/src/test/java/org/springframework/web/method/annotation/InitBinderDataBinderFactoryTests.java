@@ -119,7 +119,7 @@ public class InitBinderDataBinderFactoryTests {
 		WebDataBinder dataBinder = factory.createBinder(webRequest, null, "foo");
 
 		assertNotNull(dataBinder.getDisallowedFields());
-		assertEquals("requestParam-22", dataBinder.getDisallowedFields()[0]);
+		assertEquals("requestparam-22", dataBinder.getDisallowedFields()[0]);
 	}
 
 	private WebDataBinderFactory createBinderFactory(String methodName, Class<?>... parameterTypes)

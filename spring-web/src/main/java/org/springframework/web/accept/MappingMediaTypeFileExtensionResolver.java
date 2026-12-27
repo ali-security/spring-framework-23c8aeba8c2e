@@ -53,7 +53,7 @@ public class MappingMediaTypeFileExtensionResolver implements MediaTypeFileExten
 	public MappingMediaTypeFileExtensionResolver(Map<String, MediaType> mediaTypes) {
 		if (mediaTypes != null) {
 			for (Entry<String, MediaType> entries : mediaTypes.entrySet()) {
-				String extension = entries.getKey().toLowerCase(Locale.ENGLISH);
+				String extension = entries.getKey().toLowerCase(Locale.ROOT);
 				MediaType mediaType = entries.getValue();
 				addMapping(extension, mediaType);
 			}

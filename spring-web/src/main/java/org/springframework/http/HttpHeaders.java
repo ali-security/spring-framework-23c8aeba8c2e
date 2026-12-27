@@ -382,7 +382,7 @@ public class HttpHeaders implements MultiValueMap<String, String>, Serializable 
 	 * Constructs a new, empty instance of the {@code HttpHeaders} object.
 	 */
 	public HttpHeaders() {
-		this(new LinkedCaseInsensitiveMap<List<String>>(8, Locale.ENGLISH), false);
+		this(new LinkedCaseInsensitiveMap<List<String>>(8, Locale.ROOT), false);
 	}
 
 	/**
@@ -392,7 +392,7 @@ public class HttpHeaders implements MultiValueMap<String, String>, Serializable 
 		Assert.notNull(headers, "'headers' must not be null");
 		if (readOnly) {
 			Map<String, List<String>> map =
-					new LinkedCaseInsensitiveMap<List<String>>(headers.size(), Locale.ENGLISH);
+					new LinkedCaseInsensitiveMap<List<String>>(headers.size(), Locale.ROOT);
 			for (Entry<String, List<String>> entry : headers.entrySet()) {
 				List<String> values = Collections.unmodifiableList(entry.getValue());
 				map.put(entry.getKey(), values);
@@ -565,7 +565,7 @@ public class HttpHeaders implements MultiValueMap<String, String>, Serializable 
 		StringBuilder builder = new StringBuilder();
 		for (Iterator<Charset> iterator = acceptableCharsets.iterator(); iterator.hasNext();) {
 			Charset charset = iterator.next();
-			builder.append(charset.name().toLowerCase(Locale.ENGLISH));
+			builder.append(charset.name().toLowerCase(Locale.ROOT));
 			if (iterator.hasNext()) {
 				builder.append(", ");
 			}

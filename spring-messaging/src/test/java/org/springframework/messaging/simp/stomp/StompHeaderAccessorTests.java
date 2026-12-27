@@ -20,6 +20,7 @@ import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 import org.hamcrest.CoreMatchers;
 import org.junit.Test;
@@ -203,7 +204,7 @@ public class StompHeaderAccessorTests {
 
 		StompHeaderAccessor headers = StompHeaderAccessor.create(StompCommand.SUBSCRIBE, extHeaders);
 		String accountId = headers.getFirstNativeHeader("accountId");
-		headers.setNativeHeader("accountId", accountId.toLowerCase());
+		headers.setNativeHeader("accountId", accountId.toLowerCase(Locale.ROOT));
 
 		Map<String, List<String>> actual = headers.toNativeHeaderMap();
 		assertEquals(3, actual.size());

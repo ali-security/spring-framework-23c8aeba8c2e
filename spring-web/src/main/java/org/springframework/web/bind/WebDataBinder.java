@@ -18,10 +18,14 @@ package org.springframework.web.bind;
 
 import java.lang.reflect.Array;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.beans.MutablePropertyValues;
+import org.springframework.beans.PropertyAccessorUtils;
 import org.springframework.beans.PropertyValue;
+import org.springframework.util.ObjectUtils;
+import org.springframework.util.PatternMatchUtils;
 import org.springframework.validation.DataBinder;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -182,6 +186,40 @@ public class WebDataBinder extends DataBinder {
 	 * @see #checkFieldDefaults
 	 * @see #checkFieldMarkers
 	 */
+	/**
+	 * Store disallowed field patterns in canonical, {@link Locale#ROOT}-lowercased
+	 * form so that {@link #isAllowed(String)} can match them case-insensitively.
+	 * <p>Carried here rather than relying on {@link DataBinder}, which lives in
+	 * spring-context: a sealed spring-web must enforce this even when deployed
+	 * next to an unpatched spring-context.
+	 */
+	@Override
+	public void setDisallowedFields(String... disallowedFields) {
+		if (disallowedFields == null) {
+			super.setDisallowedFields((String[]) null);
+			return;
+		}
+		String[] fieldPatterns = new String[disallowedFields.length];
+		for (int i = 0; i < fieldPatterns.length; i++) {
+			String field = PropertyAccessorUtils.canonicalPropertyName(disallowedFields[i]);
+			fieldPatterns[i] = field.toLowerCase(Locale.ROOT);
+		}
+		super.setDisallowedFields(fieldPatterns);
+	}
+
+	/**
+	 * Match disallowed field patterns case-insensitively, lowercasing with
+	 * {@link Locale#ROOT} so that locale-specific case mappings (e.g. the Turkish
+	 * dotless i) cannot be used to slip past a disallowed pattern.
+	 */
+	@Override
+	protected boolean isAllowed(String field) {
+		String[] allowed = getAllowedFields();
+		String[] disallowed = getDisallowedFields();
+		return ((ObjectUtils.isEmpty(allowed) || PatternMatchUtils.simpleMatch(allowed, field)) &&
+				(ObjectUtils.isEmpty(disallowed) || !PatternMatchUtils.simpleMatch(disallowed, field.toLowerCase(Locale.ROOT))));
+	}
+
 	@Override
 	protected void doBind(MutablePropertyValues mpvs) {
 		checkFieldDefaults(mpvs);

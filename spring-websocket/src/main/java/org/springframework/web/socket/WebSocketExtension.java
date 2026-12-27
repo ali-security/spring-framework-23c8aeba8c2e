@@ -71,7 +71,7 @@ public class WebSocketExtension {
 		Assert.hasLength(name, "extension name must not be empty");
 		this.name = name;
 		if (!CollectionUtils.isEmpty(parameters)) {
-			Map<String, String> m = new LinkedCaseInsensitiveMap<String>(parameters.size(), Locale.ENGLISH);
+			Map<String, String> m = new LinkedCaseInsensitiveMap<String>(parameters.size(), Locale.ROOT);
 			m.putAll(parameters);
 			this.parameters = Collections.unmodifiableMap(m);
 		}

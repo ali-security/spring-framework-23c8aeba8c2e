@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -160,7 +161,7 @@ public abstract class AbstractHandshakeHandler implements HandshakeHandler, Life
 	public void setSupportedProtocols(String... protocols) {
 		this.supportedProtocols.clear();
 		for (String protocol : protocols) {
-			this.supportedProtocols.add(protocol.toLowerCase());
+			this.supportedProtocols.add(protocol.toLowerCase(Locale.ROOT));
 		}
 	}
 
@@ -331,10 +332,10 @@ public abstract class AbstractHandshakeHandler implements HandshakeHandler, Life
 		if (requestedProtocols != null) {
 			List<String> handlerProtocols = determineHandlerSupportedProtocols(webSocketHandler);
 			for (String protocol : requestedProtocols) {
-				if (handlerProtocols.contains(protocol.toLowerCase())) {
+				if (handlerProtocols.contains(protocol.toLowerCase(Locale.ROOT))) {
 					return protocol;
 				}
-				if (this.supportedProtocols.contains(protocol.toLowerCase())) {
+				if (this.supportedProtocols.contains(protocol.toLowerCase(Locale.ROOT))) {
 					return protocol;
 				}
 			}

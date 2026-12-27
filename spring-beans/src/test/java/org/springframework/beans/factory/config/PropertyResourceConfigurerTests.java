@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.prefs.AbstractPreferences;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
+import java.util.Locale;
 import java.util.prefs.PreferencesFactory;
 
 import org.junit.Test;
@@ -273,7 +274,7 @@ public class PropertyResourceConfigurerTests {
 			}
 			catch (BeanInitializationException ex) {
 				// prove that the processor chokes on the invalid key
-				assertTrue(ex.getMessage().toLowerCase().contains("argh"));
+				assertTrue(ex.getMessage().toLowerCase(Locale.ROOT).contains("argh"));
 			}
 		}
 	}

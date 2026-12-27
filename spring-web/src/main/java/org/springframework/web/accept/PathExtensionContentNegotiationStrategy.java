@@ -119,7 +119,7 @@ public class PathExtensionContentNegotiationStrategy extends AbstractMappingCont
 		String path = urlPathHelper.getLookupPathForRequest(servletRequest);
 		String filename = WebUtils.extractFullFilenameFromUrlPath(path);
 		String extension = StringUtils.getFilenameExtension(filename);
-		return (StringUtils.hasText(extension)) ? extension.toLowerCase(Locale.ENGLISH) : null;
+		return (StringUtils.hasText(extension)) ? extension.toLowerCase(Locale.ROOT) : null;
 	}
 
 	@Override

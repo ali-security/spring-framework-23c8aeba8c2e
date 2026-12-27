@@ -17,6 +17,7 @@
 package org.springframework.core.env;
 
 import java.util.Map;
+import java.util.Locale;
 
 import org.springframework.util.Assert;
 
@@ -111,7 +112,7 @@ public class SystemEnvironmentPropertySource extends MapPropertySource {
 			return usName;
 		}
 
-		String ucName = name.toUpperCase();
+		String ucName = name.toUpperCase(Locale.ROOT);
 		if (!name.equals(ucName)) {
 			if (containsKey(ucName)) {
 				return ucName;

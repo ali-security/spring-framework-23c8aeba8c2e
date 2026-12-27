@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 import javax.sql.DataSource;
 
 import org.apache.commons.logging.Log;
@@ -464,7 +465,7 @@ public abstract class AbstractJdbcInsert {
 			final String keyQuery = this.tableMetaDataContext.getSimulationQueryForGetGeneratedKey(
 					this.tableMetaDataContext.getTableName(), getGeneratedKeyNames()[0]);
 			Assert.notNull(keyQuery, "Query for simulating get generated keys can't be null");
-			if (keyQuery.toUpperCase().startsWith("RETURNING")) {
+			if (keyQuery.toUpperCase(Locale.ROOT).startsWith("RETURNING")) {
 				Long key = getJdbcTemplate().queryForObject(getInsertString() + " " + keyQuery,
 						values.toArray(new Object[values.size()]), Long.class);
 				Map<String, Object> keys = new HashMap<String, Object>(1);
