@@ -91,6 +91,15 @@ public class HttpRangeTests {
 		assertEquals(999, ranges.get(2).getRangeEnd(1000));
 	}
 
+	@Test(expected = IllegalArgumentException.class)
+	public void parseRangesValidationOfTooManyRanges() throws Exception {
+		StringBuilder sb = new StringBuilder("bytes=0-0");
+		for (int i = 0; i < 100; i++) {
+			sb.append(",").append(i).append("-").append(i + 1);
+		}
+		HttpRange.parseRanges(sb.toString());
+	}
+
 	@Test
 	public void rangeToString() {
 		List<HttpRange> ranges = new ArrayList<>();
