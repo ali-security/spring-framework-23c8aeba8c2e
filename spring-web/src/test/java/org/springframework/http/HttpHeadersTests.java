@@ -258,6 +258,67 @@ public class HttpHeadersTests {
 		headers.setContentDispositionFormData("name", "filename");
 		assertEquals("Invalid Content-Disposition header", "form-data; name=\"name\"; filename=\"filename\"",
 				headers.getFirst("Content-Disposition"));
+
+		headers.setContentDispositionFormData("name", "filename.txt");
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"name\"; filename=\"filename.txt\"",
+				headers.getFirst("Content-Disposition"));
+	}
+
+	@Test
+	public void contentDispositionEncodesQuotedPairsInName() {
+		headers.setContentDispositionFormData("foo\"bar", null);
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"foo\\\"bar\"",
+				headers.getFirst("Content-Disposition"));
+
+		headers.setContentDispositionFormData("foo\\bar", null);
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"foo\\\\bar\"",
+				headers.getFirst("Content-Disposition"));
+
+		headers.setContentDispositionFormData("foo\"; filename=\"evil.txt", null);
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"foo\\\"; filename=\\\"evil.txt\"",
+				headers.getFirst("Content-Disposition"));
+	}
+
+	@Test
+	public void contentDispositionEncodesQuotedPairsInFilename() {
+		headers.setContentDispositionFormData("name", "foo\"bar.txt");
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"name\"; filename=\"foo\\\"bar.txt\"",
+				headers.getFirst("Content-Disposition"));
+
+		headers.setContentDispositionFormData("name", "foo\\bar.txt");
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"name\"; filename=\"foo\\\\bar.txt\"",
+				headers.getFirst("Content-Disposition"));
+	}
+
+	@Test
+	public void contentDispositionStripsControlCharactersInName() {
+		headers.setContentDispositionFormData("foo\r\nSet-Cookie: x=y", null);
+		String header = headers.getFirst("Content-Disposition");
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"fooSet-Cookie: x=y\"", header);
+		assertFalse("Content-Disposition header contains CR", header.contains("\r"));
+		assertFalse("Content-Disposition header contains LF", header.contains("\n"));
+
+		headers.setContentDispositionFormData("foo\0\t\013\037bar", null);
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"foobar\"",
+				headers.getFirst("Content-Disposition"));
+
+		headers.setContentDispositionFormData("foo\177bar", null);
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"foobar\"",
+				headers.getFirst("Content-Disposition"));
+	}
+
+	@Test
+	public void contentDispositionStripsControlCharactersInFilename() {
+		headers.setContentDispositionFormData("name", "foo.txt\r\nX-Evil: injected");
+		String header = headers.getFirst("Content-Disposition");
+		assertEquals("Invalid Content-Disposition header",
+				"form-data; name=\"name\"; filename=\"foo.txtX-Evil: injected\"", header);
+		assertFalse("Content-Disposition header contains CR", header.contains("\r"));
+		assertFalse("Content-Disposition header contains LF", header.contains("\n"));
+
+		headers.setContentDispositionFormData("name", "foo\0\037bar\177.txt");
+		assertEquals("Invalid Content-Disposition header", "form-data; name=\"name\"; filename=\"foobar.txt\"",
+				headers.getFirst("Content-Disposition"));
 	}
 
 	@Test  // SPR-11917
