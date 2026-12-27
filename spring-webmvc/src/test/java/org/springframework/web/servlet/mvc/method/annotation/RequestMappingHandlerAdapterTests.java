@@ -251,7 +251,7 @@ public class RequestMappingHandlerAdapterTests {
 		this.handlerAdapter.handle(this.request, this.response, handlerMethod);
 
 		assertEquals(200, this.response.getStatus());
-		assertEquals("callback({\"status\":400,\"message\":\"body\"});", this.response.getContentAsString());
+		assertEquals("/**/callback({\"status\":400,\"message\":\"body\"});", this.response.getContentAsString());
 	}
 
 
