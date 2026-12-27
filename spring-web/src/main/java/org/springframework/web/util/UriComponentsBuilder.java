@@ -64,9 +64,9 @@ public class UriComponentsBuilder implements Cloneable {
 
 	private static final String HTTP_PATTERN = "(?i)(http|https):";
 
-	private static final String USERINFO_PATTERN = "([^@\\[/?#]*)";
+	private static final String USERINFO_PATTERN = "([^/?#]*)";
 
-	private static final String HOST_IPV4_PATTERN = "[^\\[/?#:]*";
+	private static final String HOST_IPV4_PATTERN = "[^/?#:]*";
 
 	private static final String HOST_IPV6_PATTERN = "\\[[\\p{XDigit}\\:\\.]*[%\\p{Alnum}]*\\]";
 
@@ -211,6 +211,7 @@ public class UriComponentsBuilder implements Cloneable {
 				builder.schemeSpecificPart(ssp);
 			}
 			else {
+				checkSchemeAndHost(uri, scheme, host);
 				builder.userInfo(userInfo);
 				builder.host(host);
 				if (StringUtils.hasLength(port)) {
@@ -252,9 +253,7 @@ public class UriComponentsBuilder implements Cloneable {
 			builder.scheme(scheme != null ? scheme.toLowerCase(Locale.ROOT) : null);
 			builder.userInfo(matcher.group(4));
 			String host = matcher.group(5);
-			if (StringUtils.hasLength(scheme) && !StringUtils.hasLength(host)) {
-				throw new IllegalArgumentException("[" + httpUrl + "] is not a valid HTTP URL");
-			}
+			checkSchemeAndHost(httpUrl, scheme, host);
 			builder.host(host);
 			String port = matcher.group(7);
 			if (StringUtils.hasLength(port)) {
@@ -266,6 +265,15 @@ public class UriComponentsBuilder implements Cloneable {
 		}
 		else {
 			throw new IllegalArgumentException("[" + httpUrl + "] is not a valid HTTP URL");
+		}
+	}
+
+	private static void checkSchemeAndHost(String uri, String scheme, String host) {
+		if (StringUtils.hasLength(scheme) && scheme.startsWith("http") && !StringUtils.hasLength(host)) {
+			throw new IllegalArgumentException("[" + uri + "] is not a valid HTTP URL");
+		}
+		if (StringUtils.hasLength(host) && host.startsWith("[") && !host.endsWith("]")) {
+			throw new IllegalArgumentException("Invalid IPV6 host in [" + uri + "]");
 		}
 	}
 
@@ -348,14 +356,32 @@ public class UriComponentsBuilder implements Cloneable {
 			String schema = (schemaIdx != -1 ? origin.substring(0, schemaIdx) : "http");
 			builder.scheme(schema);
 			String hostString = (schemaIdx != -1 ? origin.substring(schemaIdx + 3) : origin);
-			if (hostString.contains(":")) {
+			String host;
+			if (hostString.startsWith("[")) {
+				int endBracket = hostString.indexOf(']');
+				if (endBracket != -1) {
+					host = hostString.substring(0, endBracket + 1);
+					builder.host(host);
+					if (endBracket + 1 < hostString.length() && hostString.charAt(endBracket + 1) == ':') {
+						builder.port(Integer.parseInt(hostString.substring(endBracket + 2)));
+					}
+				}
+				else {
+					host = hostString;
+					builder.host(host);
+				}
+			}
+			else if (hostString.contains(":")) {
 				String[] hostAndPort = StringUtils.split(hostString, ":");
-				builder.host(hostAndPort[0]);
+				host = hostAndPort[0];
+				builder.host(host);
 				builder.port(Integer.parseInt(hostAndPort[1]));
 			}
 			else {
-				builder.host(hostString);
+				host = hostString;
+				builder.host(host);
 			}
+			checkSchemeAndHost(origin, schema, host);
 		}
 		return builder;
 	}

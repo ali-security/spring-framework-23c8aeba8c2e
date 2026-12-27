@@ -747,4 +747,84 @@ public class UriComponentsBuilderTests {
 		assertEquals("/rest/mobile/users/1", result.getPath());
 	}
 
+	@Test(expected = IllegalArgumentException.class)  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromHttpUrlInvalidIPv6MissingClosingBracket() {
+		UriComponentsBuilder.fromHttpUrl("http://[1abc:2abc:3abc::5ABC:6abc:8080/resource");
+	}
+
+	@Test(expected = IllegalArgumentException.class)  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromUriStringInvalidIPv6MissingClosingBracket() {
+		UriComponentsBuilder.fromUriString("http://[1abc:2abc:3abc::5ABC:6abc:8080/resource").build();
+	}
+
+	@Test(expected = IllegalArgumentException.class)  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromOriginHeaderInvalidIPv6MissingClosingBracket() {
+		UriComponentsBuilder.fromOriginHeader("http://[1abc:2abc:3abc::5ABC:6abc:8080");
+	}
+
+	@Test  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromUriStringValidIPv6() {
+		UriComponents result = UriComponentsBuilder
+				.fromUriString("http://[1abc:2abc:3abc::5ABC:6abc]:8080/resource").build();
+		assertEquals("[1abc:2abc:3abc::5ABC:6abc]", result.getHost());
+		assertEquals(8080, result.getPort());
+	}
+
+	@Test  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromHttpUrlValidIPv6() {
+		UriComponents result = UriComponentsBuilder
+				.fromHttpUrl("http://[1abc:2abc:3abc::5ABC:6abc]:8080/resource").build();
+		assertEquals("[1abc:2abc:3abc::5ABC:6abc]", result.getHost());
+		assertEquals(8080, result.getPort());
+	}
+
+	@Test  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromOriginHeaderValidIPv6() {
+		UriComponents result = UriComponentsBuilder
+				.fromOriginHeader("http://[1abc:2abc:3abc::5ABC:6abc]:8080").build();
+		assertEquals("[1abc:2abc:3abc::5ABC:6abc]", result.getHost());
+		assertEquals(8080, result.getPort());
+	}
+
+	@Test(expected = IllegalArgumentException.class)  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromUriStringHttpSchemeWithoutHost() {
+		UriComponentsBuilder.fromUriString("http://:8080/resource").build();
+	}
+
+	@Test(expected = IllegalArgumentException.class)  // CVE-2024-22243, CVE-2024-22259, CVE-2024-22262
+	public void fromHttpUrlHttpSchemeWithoutHost() {
+		UriComponentsBuilder.fromHttpUrl("http://:8080/resource");
+	}
+
+	@Test  // CVE-2024-22243: "[" in the user info must not hide the actual host
+	public void fromUriStringUserInfoWithOpeningBracket() {
+		UriComponents result = UriComponentsBuilder
+				.fromUriString("https://example.com[@evil.example/path").build();
+		assertEquals("evil.example", result.getHost());
+		assertEquals("example.com[", result.getUserInfo());
+	}
+
+	@Test  // CVE-2024-22243: "[" in the user info must not hide the actual host
+	public void fromHttpUrlUserInfoWithOpeningBracket() {
+		UriComponents result = UriComponentsBuilder
+				.fromHttpUrl("https://example.com[@evil.example/path").build();
+		assertEquals("evil.example", result.getHost());
+		assertEquals("example.com[", result.getUserInfo());
+	}
+
+	@Test  // CVE-2024-22259: the host is what follows the last "@", as user agents parse it
+	public void fromUriStringUserInfoWithMultipleAtSigns() {
+		UriComponents result = UriComponentsBuilder
+				.fromUriString("https://example.com@evil.example@attacker.example/path").build();
+		assertEquals("attacker.example", result.getHost());
+		assertEquals("example.com@evil.example", result.getUserInfo());
+	}
+
+	@Test  // CVE-2024-22259: the host must not be truncated at "["
+	public void fromUriStringHostWithOpeningBracket() {
+		UriComponents result = UriComponentsBuilder
+				.fromUriString("https://example.com[evil.example/path").build();
+		assertEquals("example.com[evil.example", result.getHost());
+	}
+
 }
